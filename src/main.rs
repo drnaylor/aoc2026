@@ -41,12 +41,12 @@ fn main() -> ExitCode {
     } else {
         for day in days_to_run {
             println!("Running day: {}", day);
-            match available_days.get(&day).unwrap().day1() {
+            match available_days.get(&day).unwrap().part1() {
                 Ok(answer) => println!("--> Part 1: {}", answer),
                 Err(err) => println!("--> Part 1 error: {:?}", err),
             }
 
-            match available_days.get(&day).unwrap().day2() {
+            match available_days.get(&day).unwrap().part2() {
                 Ok(answer) => println!("--> Part 2: {}", answer),
                 Err(err) => println!("--> Part 2 error: {:?}", err),
             }

@@ -20,9 +20,9 @@ impl Display for ReturnType {
 
 pub trait Puzzle {
 
-    fn day1(&self) -> Result<ReturnType, Errors>;
+    fn part1(&self) -> Result<ReturnType, Errors>;
 
-    fn day2(&self) -> Result<ReturnType, Errors>;
+    fn part2(&self) -> Result<ReturnType, Errors>;
 
     fn create() -> Box<dyn Puzzle> where Self: Sized;
 
