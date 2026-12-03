@@ -1,6 +1,7 @@
 mod util;
 mod puzzle;
 mod day01;
+mod day02;
 
 use std::{collections::HashMap, process::ExitCode};
 use clap::Parser;
@@ -8,6 +9,7 @@ use clap::Parser;
 use itertools::Itertools;
 use puzzle::Puzzle;
 use day01::Day01;
+use day02::Day02;
 
 #[derive(Debug, Parser)]
 struct Args {
@@ -20,7 +22,8 @@ struct Args {
 #[allow(unstable_name_collisions)]
 fn main() -> ExitCode {
     let available_days: HashMap<u8, Box<dyn Puzzle>> = HashMap::from([
-        (1u8, Day01::create())
+        (1u8, Day01::create()),
+        (2u8, Day02::create()),
     ]);
 
     let args = Args::parse();
