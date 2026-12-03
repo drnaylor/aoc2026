@@ -1,0 +1,57 @@
+mod util;
+mod puzzle;
+mod day01;
+
+use std::{collections::HashMap, process::ExitCode};
+use clap::Parser;
+
+use itertools::Itertools;
+use puzzle::Puzzle;
+use day01::Day01;
+
+#[derive(Debug, Parser)]
+struct Args {
+    days: Vec<u8>,
+
+    #[arg(short, long)]
+    all: bool
+}
+
+#[allow(unstable_name_collisions)]
+fn main() -> ExitCode {
+    let available_days: HashMap<u8, Box<dyn Puzzle>> = HashMap::from([
+        (1u8, Day01::create())
+    ]);
+
+    let args = Args::parse();
+
+    let days_to_run: Vec<u8> = if args.all {
+        available_days.keys().map(u8::clone).sorted().collect_vec()
+    } else {
+        args.days
+    };
+
+    if days_to_run.is_empty() {
+        println!("No days provided.");
+        ExitCode::from(1)
+    } else if days_to_run.iter().any(|x| !available_days.contains_key(x)) {
+        println!("Days available: {}", available_days.iter().map(|(x, _)| format!("{}", *x))
+            .intersperse(String::from(" ")).collect::<String>()); // suppressed warning for this, using itertools::Itertools::intersperse
+        ExitCode::from(2)
+    } else {
+        for day in days_to_run {
+            println!("Running day: {}", day);
+            match available_days.get(&day).unwrap().day1() {
+                Ok(answer) => println!("--> Part 1: {}", answer),
+                Err(err) => println!("--> Part 1 error: {:?}", err),
+            }
+
+            match available_days.get(&day).unwrap().day2() {
+                Ok(answer) => println!("--> Part 2: {}", answer),
+                Err(err) => println!("--> Part 2 error: {:?}", err),
+            }
+        }
+
+        ExitCode::SUCCESS
+    }
+}
