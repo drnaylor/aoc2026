@@ -3,6 +3,7 @@ use std::collections::HashMap;
 use std::fs;
 use std::hash::Hash;
 use std::path::Path;
+use itertools::Itertools;
 
 pub fn load_from(filename: &str) -> Result<String, Errors> {
     let path = format!("data{}{}", std::path::MAIN_SEPARATOR, filename);
@@ -33,6 +34,38 @@ pub enum Errors {
     BadResult(String)
 }
 
+#[derive(Hash, PartialEq, Eq, PartialOrd, Copy, Clone, Debug)]
+#[repr(u64)]
+pub enum Node {
+    NULL = 0,
+    R = 1,
+    O = 2,
+    Y = 3,
+    G = 4,
+    B = 5,
+    V = 6
+}
+
+pub fn parse_nodes(input: &str, unknown_chars: Vec<char>) -> Vec<Node> {
+    let mut values: Vec<Node> = Vec::new();
+    for c in input.chars() {
+        let s: Option<Node> = match c {
+            'r' => Some(Node::R),
+            'o' => Some(Node::O),
+            'y' => Some(Node::Y),
+            'g' => Some(Node::G),
+            'b' => Some(Node::B),
+            'v' => Some(Node::V),
+            c if unknown_chars.iter().contains(&c) => Some(Node::NULL),
+            _ => None
+        };
+
+        if let Some(v) = s {
+            values.push(v);
+        }
+    };
+    values
+}
 
 #[cfg(test)]
 mod test {
@@ -41,7 +74,7 @@ mod test {
 
 use rstest::rstest;
 
-use crate::util::VecTools;
+use crate::util::{Node, VecTools};
 
     #[rstest]
     #[case(
@@ -52,6 +85,19 @@ use crate::util::VecTools;
         assert_eq!(input.group_and_count_by_key(), output)
     }
 
+    #[rstest]
+    #[case("roygbv ", vec![Node::R, Node::O, Node::Y, Node::G, Node::B, Node::V])]
+    #[case("rrr bb ", vec![Node::R, Node::R, Node::R, Node::B, Node::B])]
+    fn test_parse_node_with_no_unknown(#[case] s: &str, #[case] expected: Vec<Node>) {
+        assert_eq!(crate::util::parse_nodes(s, Vec::new()), expected)
+    }
 
+
+    #[rstest]
+    #[case("roygbv? ", vec![Node::R, Node::O, Node::Y, Node::G, Node::B, Node::V, Node::NULL,])]
+    #[case("rrr?bb ", vec![Node::R, Node::R, Node::R, Node::NULL, Node::B, Node::B])]
+    fn test_parse_node_with_question_unknown(#[case] s: &str, #[case] expected: Vec<Node>) {
+        assert_eq!(crate::util::parse_nodes(s, vec!['?']), expected)
+    }
 
 }

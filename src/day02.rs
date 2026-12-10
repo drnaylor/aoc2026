@@ -1,23 +1,26 @@
 use std::collections::HashMap;
 
 use crate::{puzzle::Puzzle};
-use crate::util::load_from;
+use crate::util::{load_from, Node};
+use crate::util::Node::V;
 
 pub struct Day02 {}
 
 impl Puzzle for Day02 {
 
     fn part1(&self) -> Result<crate::puzzle::ReturnType, crate::util::Errors> {
-        let input: Vec<Node> = parse_file(
-         load_from("day02.txt")?.as_str()
+        let input: Vec<Node> = crate::util::parse_nodes(
+         load_from("day02.txt")?.as_str(),
+         Vec::new()
         );
 
         Ok(crate::puzzle::ReturnType::Unsigned64(walk(&input)))
     }
 
     fn part2(&self) -> Result<crate::puzzle::ReturnType, crate::util::Errors> {
-        let input: Vec<Node> = parse_file(
-         load_from("day02.txt")?.as_str()
+        let input: Vec<Node> = crate::util::parse_nodes(
+         load_from("day02.txt")?.as_str(),
+         Vec::new()
         );
 
         Ok(crate::puzzle::ReturnType::Unsigned64(determine_maximum_distance(&count_nodes(&input))))
@@ -26,18 +29,6 @@ impl Puzzle for Day02 {
     fn create() -> Box<dyn Puzzle> {
         Box::new(Day02 {})
     }
-}
-
-#[derive(Hash, PartialEq, Eq, PartialOrd, Copy, Clone, Debug)]
-#[repr(u64)]
-enum Node {
-    NULL = 0,
-    R = 1,
-    O = 2,
-    Y = 3,
-    G = 4,
-    B = 5,
-    V = 6
 }
 
 impl Node {
@@ -93,26 +84,6 @@ fn determine_maximum_distance(input: &HashMap<Node, u64>) -> u64 {
     distance
 }
 
-fn parse_file(input: &str) -> Vec<Node> {
-    let mut values: Vec<Node> = Vec::new();
-    for c in input.chars() {
-        let s: Option<Node> = match c {
-            'r' => Some(Node::R),
-            'o' => Some(Node::O),
-            'y' => Some(Node::Y),
-            'g' => Some(Node::G),
-            'b' => Some(Node::B),
-            'v' => Some(Node::V),
-            _ => None
-        };
-        
-        if let Some(v) = s {
-            values.push(v);
-        }
-    };
-    values
-}
-
 
 #[cfg(test)]
 mod test {
@@ -122,16 +93,8 @@ mod test {
 
     use crate::day02::count_nodes;
     use crate::day02::determine_maximum_distance;
-use crate::day02::parse_file;
     use crate::day02::Node;
     use crate::day02::walk;
-
-    #[rstest]
-    #[case("roygbv ", vec![Node::R, Node::O, Node::Y, Node::G, Node::B, Node::V])]
-    #[case("rrr bb ", vec![Node::R, Node::R, Node::R, Node::B, Node::B])]
-    fn test_parse_file(#[case] s: &str, #[case] expected: Vec<Node>) {
-        assert_eq!(parse_file(s), expected)
-    }
 
     #[rstest]
     // R
