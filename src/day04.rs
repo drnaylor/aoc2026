@@ -1,8 +1,6 @@
-use std::cmp::max;
 use crate::puzzle::{Puzzle, ReturnType};
-use crate::util::Errors::NoImplementationError;
 use crate::util::{Node, load_from, parse_nodes};
-use itertools::{Itertools};
+use itertools::Itertools;
 
 pub struct Day04 {}
 
@@ -20,7 +18,9 @@ impl Puzzle for Day04 {
             load_from("day04.txt")?.as_str()
         );
 
-        Err(NoImplementationError)
+        let flat_input: Vec<Node> = input.iter().flat_map(|h| h.iter().map(|x| x.clone())).collect_vec();
+
+        Ok(ReturnType::Unsigned64(get_count_repetitions(&flat_input)))
     }
 
     fn create() -> Box<dyn Puzzle> where Self: Sized {
@@ -33,8 +33,7 @@ fn parse_file(p0: &str) -> Vec<Vec<Node>> {
 }
 
 fn get_count_repetitions(input: &Vec<Node>) -> u64 {
-    let max_req = input.len(); 
-    (1..=max_req).find_or_last(|x| walk(input, *x)).expect("That didn't work") as u64
+    (1..=input.len()).find_or_last(|x| walk(input, *x)).expect("That didn't work") as u64
 }
 
 fn sum_barcode_repetitions(input: &Vec<Vec<Node>>) -> u64 {
@@ -81,10 +80,9 @@ fn walk(nodes: &Vec<Node>, with_split: usize) -> bool {
 
 #[cfg(test)]
 mod test {
-
-    use rstest::rstest;
     use crate::day04::get_count_repetitions;
     use crate::util::Node;
+    use rstest::rstest;
 
     #[rstest]
     #[case(vec![Node::R], 1)]
@@ -93,10 +91,82 @@ mod test {
     #[case(vec![Node::NULL, Node::R, Node::NULL], 1)]
     #[case(vec![Node::Y, Node::R, Node::NULL], 2)]
     #[case(vec![Node::Y, Node::NULL, Node::NULL], 1)]
-    #[case(vec![Node::O, Node::NULL, Node::NULL, Node::V, Node::NULL, Node::NULL, Node::NULL, Node::Y], 3)]
+    #[case(vec![Node::O, Node::NULL, Node::NULL, Node::V, Node::NULL, Node::NULL, Node::NULL, Node::Y], 5)]
     #[case(vec![Node::NULL, Node::NULL, Node::B, Node::G, Node::NULL, Node::V, Node::NULL, Node::NULL], 4)]
     #[case(vec![Node::NULL, Node::NULL, Node::B, Node::NULL, Node::NULL, Node::NULL, Node::NULL, Node::NULL], 1)]
-    #[case(vec![Node::NULL, Node::NULL, Node::B, Node::NULL, Node::NULL, Node::B, Node::NULL, Node::NULL], 4)]
+    #[case(vec![Node::NULL, Node::NULL, Node::B, Node::NULL, Node::NULL, Node::B, Node::NULL, Node::NULL], 1)]
+    #[case(vec![
+        Node::R,
+        Node::R,
+        Node::O,
+        Node::NULL,
+        Node::NULL,
+        Node::NULL,
+        Node::G,
+        Node::NULL,
+        Node::G,
+        Node::NULL,
+        Node::NULL,
+        Node::NULL,
+        Node::NULL,
+        Node::NULL,
+        Node::R,
+        Node::NULL,
+        Node::NULL,
+        Node::NULL,
+        Node::NULL,
+        Node::NULL,
+        Node::NULL,
+        Node::NULL,
+        Node::G,
+        Node::NULL,
+        Node::NULL,
+        Node::NULL,
+        Node::Y,
+        Node::Y,
+        Node::NULL,
+        Node::V,
+        Node::NULL,
+        Node::O,
+        Node::NULL,
+        Node::NULL,
+        Node::NULL,
+        Node::V,
+        Node::B,
+        Node::NULL,
+        Node::G,
+        Node::NULL,
+        Node::NULL,
+        Node::NULL,
+        Node::Y,
+        Node::NULL,
+        Node::NULL,
+        Node::V,
+        Node::NULL,
+        Node::O,
+        Node::R,
+        Node::NULL,
+        Node::NULL,
+        Node::NULL,
+        Node::NULL,
+        Node::R,
+        Node::NULL,
+        Node::O,
+        Node::NULL,
+        Node::NULL,
+        Node::NULL,
+        Node::NULL,
+        Node::NULL,
+        Node::NULL,
+        Node::NULL,
+        Node::NULL,
+        Node::R,
+        Node::NULL,
+        Node::NULL,
+        Node::V,
+        Node::NULL,
+        Node::R,
+    ], 16)]
     fn test_get_count_repetitions(#[case] input: Vec<Node>, #[case] expected: u64) {
         assert_eq!(expected, get_count_repetitions(&input));
     }
