@@ -1,8 +1,7 @@
 use std::collections::HashMap;
 
-use crate::{puzzle::Puzzle};
-use crate::util::{load_from, Node};
-use crate::util::Node::V;
+use crate::util::{Node, load_from};
+use crate::puzzle::Puzzle;
 
 pub struct Day02 {}
 
@@ -91,9 +90,9 @@ mod test {
 
     use rstest::rstest;
 
+    use crate::day02::Node;
     use crate::day02::count_nodes;
     use crate::day02::determine_maximum_distance;
-    use crate::day02::Node;
     use crate::day02::walk;
 
     #[rstest]
