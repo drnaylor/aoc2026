@@ -5,6 +5,7 @@ mod day02;
 mod day03;
 mod day04;
 mod day05;
+mod day06;
 
 use std::{collections::HashMap, process::ExitCode};
 use clap::Parser;
@@ -16,6 +17,7 @@ use day02::Day02;
 use day03::Day03;
 use day04::Day04;
 use day05::Day05;
+use crate::day06::Day06;
 
 #[derive(Debug, Parser)]
 struct Args {
@@ -33,6 +35,7 @@ fn main() -> ExitCode {
         (3u8, Day03::create()),
         (4u8, Day04::create()),
         (5u8, Day05::create()),
+        (6u8, Day06::create()),
     ]);
 
     let args = Args::parse();
